@@ -434,6 +434,14 @@ export const PaperlessConfigOptions: ConfigOption[] = [
     category: ConfigCategory.AI,
     note: $localize`Timeout in seconds for LLM requests.`,
   },
+  {
+    key: 'llm_tool_required',
+    title: $localize`Require LLM Tool Calls`,
+    type: ConfigOptionType.Boolean,
+    config_key: 'PAPERLESS_AI_LLM_TOOL_REQUIRED',
+    category: ConfigCategory.AI,
+    note: $localize`Disable for OpenAI-compatible providers that do not support required tool calls. The model must still return a tool call.`,
+  }
 ]
 
 export interface PaperlessConfig extends ObjectWithId {
@@ -483,4 +491,5 @@ export interface PaperlessConfig extends ObjectWithId {
   llm_endpoint: string
   llm_output_language: string
   llm_request_timeout: number
+  llm_tool_required: boolean
 }

@@ -274,6 +274,7 @@ class AIConfig(BaseConfig):
     llm_output_language: str = dataclasses.field(init=False)
     llm_allow_internal_endpoints: bool = dataclasses.field(init=False)
     llm_extra_params: dict[str, Any] = dataclasses.field(init=False)
+    llm_tool_required: bool = dataclasses.field(init=False)
 
     def __post_init__(self) -> None:
         app_config = self._get_config_instance()
@@ -311,6 +312,11 @@ class AIConfig(BaseConfig):
         )
         self.llm_allow_internal_endpoints = settings.LLM_ALLOW_INTERNAL_ENDPOINTS
         self.llm_extra_params = settings.LLM_EXTRA_PARAMS
+        self.llm_tool_required = (
+            app_config.llm_tool_required
+            if app_config.llm_tool_required is not None
+            else settings.LLM_TOOL_REQUIRED
+        )
 
     @property
     def llm_index_enabled(self) -> bool:

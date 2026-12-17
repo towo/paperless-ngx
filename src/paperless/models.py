@@ -439,6 +439,11 @@ class ApplicationConfiguration(AbstractSingletonModel):
         validators=[MinValueValidator(1)],
     )
 
+    llm_tool_required = models.BooleanField(
+        verbose_name=_("Require LLM tools calls"),
+        null=True,
+    )
+
     class Meta:
         verbose_name = _("paperless application settings")
         permissions = [

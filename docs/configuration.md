@@ -2295,3 +2295,11 @@ models refuse tool calls on the chat completions API unless reasoning is off:
 AI is enabled and the LLM embedding backend is set.
 
     Defaults to `10 2 * * *`, once per day.
+
+#### [`PAPERLESS_AI_LLM_TOOL_REQUIRED=<bool>`](#PAPERLESS_AI_LLM_TOOL_REQUIRED) {#PAPERLESS_AI_LLM_TOOL_REQUIRED}
+
+: Whether to require tool calls when requesting suggestions from an OpenAI-compatible backend.
+Set to `false` for providers that reject required tool choice. The model must still return a tool
+call for Paperless-ngx to use its response. This setting does not affect the Ollama backend.
+
+    Defaults to true.

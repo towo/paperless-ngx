@@ -126,9 +126,10 @@ class AIClient:
         allowed_candidate_ids: dict[str, set[int]] | None = None,
     ) -> ClassificationSuggestions:
         logger.debug(
-            "Running LLM query against %s with model %s",
+            "Running LLM query against %s with model %s, require tools: %s",
             self.settings.llm_backend,
             self.settings.llm_model,
+            self.settings.llm_tool_required,
         )
 
         from llama_index.core.llms import ChatMessage
@@ -161,7 +162,7 @@ class AIClient:
                 user_msg=user_msg,
                 chat_history=[],
                 allow_parallel_tool_calls=True,
-                tool_required=True,
+                tool_required=self.settings.llm_tool_required,
             )
             tool_calls = self.llm.get_tool_calls_from_response(
                 result,

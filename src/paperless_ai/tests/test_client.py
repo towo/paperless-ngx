@@ -24,6 +24,7 @@ def mock_ai_config():
         mock_config.llm_context_size = 8192
         mock_config.llm_request_timeout = 120
         mock_config.llm_extra_params = {}
+        mock_config.llm_tool_required = True
         MockAIConfig.return_value = mock_config
         yield mock_config
 
@@ -155,11 +156,13 @@ def test_run_llm_query_ollama_uses_structured_json(mock_ai_config, mock_ollama_l
     assert messages[0].content == "test_prompt"
 
 
-def test_run_llm_query_openai_uses_tools(mock_ai_config, mock_openai_llm):
+@pytest.mark.parametrize("tool_required", [True, False])
+def test_run_llm_query_openai_uses_tools(mock_ai_config, mock_openai_llm, tool_required):
     mock_ai_config.llm_backend = "openai-like"
     mock_ai_config.llm_model = "test_model"
     mock_ai_config.llm_api_key = "test_api_key"
     mock_ai_config.llm_endpoint = "http://test-url"
+    mock_ai_config.llm_tool_required = tool_required
 
     mock_llm_instance = mock_openai_llm.return_value
 
@@ -191,6 +194,10 @@ def test_run_llm_query_openai_uses_tools(mock_ai_config, mock_openai_llm):
     assert result["tags"] == {"existing_ids": [1], "new_names": []}
     mock_llm_instance.chat_with_tools.assert_called_once()
     kwargs = mock_llm_instance.chat_with_tools.call_args.kwargs
+    assert kwargs["tool_required"] is tool_required
+    assert mock_llm_instance.get_tool_calls_from_response.call_args.kwargs == {
+        "error_on_no_tool_call": True,
+    }
     offered_tool_name = kwargs["tools"][0].metadata.name
     assert kwargs["user_msg"].content == (
         "test_prompt\n\n"

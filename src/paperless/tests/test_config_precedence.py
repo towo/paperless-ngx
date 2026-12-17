@@ -54,3 +54,19 @@ class TestAIConfigPrecedence(TestCase):
             AIConfig().llm_embedding_api_key,
             "environment-embedding-key",
         )
+
+    @override_settings(LLM_TOOL_REQUIRED=True)
+    def test_database_false_overrides_tool_required_setting(self) -> None:
+        config, _ = ApplicationConfiguration.objects.get_or_create()
+        config.llm_tool_required = False
+        config.save()
+
+        self.assertFalse(AIConfig().llm_tool_required)
+
+    @override_settings(LLM_TOOL_REQUIRED=False)
+    def test_null_tool_required_uses_environment_setting(self) -> None:
+        config, _ = ApplicationConfiguration.objects.get_or_create()
+        config.llm_tool_required = None
+        config.save()
+
+        self.assertFalse(AIConfig().llm_tool_required)
